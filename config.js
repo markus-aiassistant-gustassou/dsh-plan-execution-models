@@ -53,12 +53,12 @@ export const Config = z.object({
       provider: z
         .string()
         .default(EMPTY_ROLE.provider)
-        .description('Provedor do modelo usado fora do modo Plano.')
+        .description('Provedor do modelo usado fora do modo Plano durante o trabalho. Ao terminar a resposta, a conversa volta ao modelo padrão.')
         .volatile(),
       model: z
         .string()
         .default(EMPTY_ROLE.model)
-        .description('Modelo usado fora do modo Plano.')
+        .description('Modelo usado fora do modo Plano durante o trabalho. Ao terminar a resposta, a conversa volta ao modelo padrão.')
         .volatile(),
       reasoningEffort: z
         .string()
@@ -66,7 +66,7 @@ export const Config = z.object({
         .description('Nível de raciocínio opcional do modelo de executar. Vazio usa o padrão do provedor.')
         .volatile(),
     })
-    .description('Modelo usado fora do modo Plano.'),
+    .description('Modelo usado fora do modo Plano durante o trabalho, com retorno ao modelo padrão ao terminar.'),
 });
 
 /** Configuração padrão da linha, sem nenhum modelo escolhido. */

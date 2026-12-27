@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Modelos de planificar y ejecutar",
-    "description": "Usa un modelo elegido mientras el modo Plan está activo y otro fuera de él, incluido el primer paso después de aprobar un plan.",
+    "description": "Usa un modelo elegido mientras el modo Plan está activo y otro fuera de él mientras trabaja, incluido el primer paso después de aprobar un plan. Cuando la respuesta termina fuera del modo Plan, la conversación vuelve al modelo predeterminado.",
     "detail": "docs/DETAIL.md"
   }
 }

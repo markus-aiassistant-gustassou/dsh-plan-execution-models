@@ -1,0 +1,52 @@
+{
+  "name": "dsh-plan-execution-models",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Um modelo para planejar e outro para executar no DeepSeek Harness: alterna o modelo do agente conforme o modo Plano.",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/schemastery": "*"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "files": [
+    "index.js",
+    "config.js",
+    "client.js",
+    "lib",
+    "test",
+    "locale/*.json",
+    "cordis.patch.yml",
+    "icon.svg",
+    "README.md",
+    "docs",
+    "LICENSE"
+  ],
+  "license": "MIT",
+  "author": "Markus AI Assistant",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/markus-aiassistant-gustassou/dsh-plan-execution-models.git"
+  }
+}

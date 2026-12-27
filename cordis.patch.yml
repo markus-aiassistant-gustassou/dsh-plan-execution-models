@@ -1,0 +1,14 @@
+# A linha que este bundle instala. Os padrões também ficam em config.js.
+- insert:
+    - id: plan-execution-models
+      name: dsh-plan-execution-models
+      config:
+        enabled: true
+        planner:
+          provider: ''
+          model: ''
+          reasoningEffort: ''
+        executor:
+          provider: ''
+          model: ''
+          reasoningEffort: ''

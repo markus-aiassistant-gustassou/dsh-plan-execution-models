@@ -1,0 +1,37 @@
+/**
+ * Um modelo para planejar e outro para executar no DeepSeek Harness.
+ *
+ * O plugin do host observa o modo Plano em cada preparação de passo e troca a
+ * seleção de modelo do agente principal antes de o pedido ser montado. A
+ * configuração e o formulário ficam no cliente (`client.js`).
+ *
+ * @module dsh-plan-execution-models
+ */
+
+import { Config } from './config.js';
+import { ModelRouter } from './lib/router.js';
+
+export { Config };
+
+/** Nome estável do plugin no cordis. */
+export const name = 'plan-execution-models';
+
+/** Serviços necessários para acompanhar agentes e ler o modo Plano do preset. */
+export const inject = ['agents', 'agentPresets'];
+
+/**
+ * Liga o roteamento de modelo ao ciclo de vida do plugin.
+ * @param {object} ctx contexto Cordis do plugin
+ * @param {object} config configuração da linha, com campos voláteis
+ */
+export function apply(ctx, config) {
+  const logger = ctx.logger?.('plan-execution-models') ?? console;
+  const router = new ModelRouter({ ctx, config, logger });
+  ctx.effect(
+    () => {
+      router.start();
+      return () => router.dispose();
+    },
+    'plan-execution-models: roteamento por modo Plano',
+  );
+}

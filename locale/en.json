@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Plan and execution models",
+    "description": "Uses one chosen model while Plan mode is active and another outside it, including the first step after approving a plan.",
+    "detail": "docs/DETAIL.md"
+  }
+}

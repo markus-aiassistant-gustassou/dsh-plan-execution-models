@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Modelos de planificar y ejecutar",
+    "description": "Usa un modelo elegido mientras el modo Plan está activo y otro fuera de él, incluido el primer paso después de aprobar un plan.",
+    "detail": "docs/DETAIL.md"
+  }
+}

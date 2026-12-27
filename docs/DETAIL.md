@@ -4,12 +4,12 @@ Este plugin escolhe um modelo para o modo Plano e outro para o trabalho fora del
 
 ## Como usar
 
-1. Abra **Plugins**, entre no bundle **Modelos de planejar e executar** e escolha o **Modelo que planeja** e o **Modelo que executa**.
+1. Abra **Plugins**, entre no bundle **Modelos de planejar e executar** e use a aba **Modelos** para escolher o **Modelo que planeja** e o **Modelo que executa**. Os seletores têm busca de texto, com botão de limpar a busca.
 2. Se quiser um nível de raciocínio diferente do padrão do modelo, escolha também o **Nível de raciocínio** de cada papel.
 3. Toque em **Salvar**. O formulário usa a configuração do perfil, sem editar arquivos à mão.
 4. Na conversa, use `/plan` para planejar. Enquanto o modo Plano estiver ativo, os pedidos usam o modelo que planeja. Ao aprovar o plano, o primeiro passo seguinte já usa o modelo que executa. Quando essa resposta termina, a conversa volta ao modelo padrão.
 
-O interruptor **Usar os modelos de planejar e executar** desliga o efeito sem desinstalar o plugin. Com qualquer um dos dois modelos em branco, o plugin não muda nada.
+O interruptor **Usar os modelos de planejar e executar** fica na aba **Opções** e desliga o efeito sem desinstalar o plugin. Com qualquer um dos dois modelos em branco, o plugin não muda nada. Trocar de aba não descarta alterações ainda não salvas.
 
 ## Comportamento
 

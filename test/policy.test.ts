@@ -7,7 +7,7 @@ import {
   readValue,
   sameSelection,
   selectionForRole,
-} from '../lib/policy.js';
+} from '../dist/lib/policy.js';
 
 test('readValue resolve referência volátil e mantém valor simples', () => {
   assert.equal(readValue({ get: () => 'x' }), 'x');
@@ -58,8 +58,8 @@ test('decideRoute escolhe o papel ativo e não decide quando desligado, manual o
   const planner = { provider: 'p', model: 'plan' };
   const executor = { provider: 'p', model: 'exec' };
   const base = { enabled: true, manual: false, planner, executor };
-  assert.equal(decideRoute({ ...base, target: true }).model, 'plan');
-  assert.equal(decideRoute({ ...base, target: false }).model, 'exec');
+  assert.equal(decideRoute({ ...base, target: true })?.model, 'plan');
+  assert.equal(decideRoute({ ...base, target: false })?.model, 'exec');
   assert.equal(decideRoute({ ...base, target: null }), null);
   assert.equal(decideRoute({ ...base, target: true, manual: true }), null);
   assert.equal(decideRoute({ ...base, target: true, enabled: false }), null);

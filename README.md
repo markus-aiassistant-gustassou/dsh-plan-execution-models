@@ -6,11 +6,11 @@ Enquanto o modo Plano está ativo, ou aprovado para o próximo passo, os pedidos
 
 ## Instalação
 
-A página **Plugins** do DSH instala o bundle pela pasta local ou pelo pacote. A configuração fica na página do bundle, com dois seletores de modelo do catálogo atual.
+A página **Plugins** do DSH instala o bundle pela pasta local ou pelo pacote. A configuração fica na página do bundle, em duas abas: **Modelos**, com os seletores pesquisáveis de modelo do catálogo atual, e **Opções**, com o interruptor que liga e desliga a troca automática.
 
 ## Configuração
 
-Campos voláteis declarados em `config.js` e gravados pelo editor de configuração do DSH:
+Campos voláteis declarados em `src/config.ts` e gravados pelo editor de configuração do DSH:
 
 - `enabled`: liga ou desliga a troca automática.
 - `planner.provider`, `planner.model`, `planner.reasoningEffort`: modelo do modo Plano.
@@ -24,8 +24,12 @@ Escolhas manuais pelo seletor do DSH viram o modelo padrão daquela conversa. Fo
 
 ## Testes
 
+O código-fonte é TypeScript em `src/`; a saída compilada fica versionada em `dist/`. Exige Node 24 ou mais novo.
+
 ```sh
-node --test test/*.test.mjs
+npm ci
+npm test
+node scripts/build-client.mjs --entry src/client/entry.ts --out dist/client.js --id dsh-plan-execution-models --check
 ```
 
-Os testes não precisam do DSH em execução: usam agentes, sessões, serviço de modo Plano e configuração falsos. A verificação visual e os fluxos ao vivo são feitos no DSH Web, inclusive pelo WebView do app Android.
+`npm test` compila o host e o cliente, confere os tipos e roda a suíte. Os testes não precisam do DSH em execução: usam agentes, sessões, serviço de modo Plano e configuração falsos. A verificação visual e os fluxos ao vivo são feitos no DSH Web, inclusive pelo WebView do app Android.

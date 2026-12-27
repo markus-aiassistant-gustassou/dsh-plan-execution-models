@@ -1,13 +1,17 @@
 {
   "name": "dsh-plan-execution-models",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Um modelo para planejar e outro para executar no DeepSeek Harness: alterna o modelo do agente conforme o modo Plano.",
   "type": "module",
-  "main": "index.js",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
   "exports": {
-    ".": "./index.js",
-    "./client": "./client.js",
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./client": "./dist/client.js",
     "./icon": "./icon.svg",
     "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json"
@@ -22,20 +26,29 @@
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/schemastery": "*"
+    "@deepseek-ai/schemastery": "*",
+    "@deepseek-ai/dsh-client-ui-primitives": "*"
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "4.3.0",
+    "@deepseek-ai/dsh-client-ui-primitives": "0.4.0-rc.1",
+    "@deepseek-ai/schemastery": "3.21.0",
+    "@types/node": "24.9.2",
+    "@types/react": "19.3.4",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=24"
   },
   "scripts": {
-    "test": "node --test test/*.test.mjs"
+    "build": "tsc -p tsconfig.build.json && node scripts/build-client.mjs --entry src/client/entry.ts --out dist/client.js --id dsh-plan-execution-models",
+    "typecheck": "tsc -p tsconfig.client.json --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "pretest": "npm run build",
+    "test": "npm run typecheck && node --test test/*.test.ts"
   },
   "files": [
-    "index.js",
-    "config.js",
-    "client.js",
-    "lib",
-    "test",
+    "dist",
     "locale/*.json",
     "cordis.patch.yml",
     "icon.svg",

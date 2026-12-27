@@ -70,7 +70,7 @@ export const Config = z.object({
 });
 
 /** Configuração padrão da linha, sem nenhum modelo escolhido. */
-export const DEFAULT_CONFIG = {
+export const DEFAULT_CONFIG: { enabled: boolean; planner: typeof EMPTY_ROLE; executor: typeof EMPTY_ROLE } = {
   enabled: true,
   planner: EMPTY_ROLE,
   executor: EMPTY_ROLE,

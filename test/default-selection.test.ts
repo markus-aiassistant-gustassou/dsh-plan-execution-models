@@ -19,6 +19,9 @@ function makeState(agent: FakeAgent): AgentModelState {
     defaultSelection: null,
     defaultFromManual: false,
     autoSelection: null,
+    executionApproved: false,
+    approvedPlanPending: false,
+    exitPlanCalls: new Set<string>(),
   };
 }
 
@@ -54,21 +57,26 @@ test('captureManual parado só vira padrão; em execução bloqueia o turno', ()
   assert.equal(normalizeSelection(null), null);
 });
 
-test('volta ao padrão quando o turno termina fora do modo Plano e aplica o executor no turno seguinte', () => {
+test('turno normal não usa o executor; execução aprovada volta ao padrão ao terminar e o turno seguinte volta ao normal', () => {
   const { agent, original, calls } = makeAgent();
   const harness = makeHarness({ agents: [agent] });
   const router = new ModelRouter({ ctx: harness.ctx, config: harness.config, logger: harness.logger });
   router.start();
   harness.setStatus(agent, 'running');
+  assert.equal(modelName(agent), 'default');
+  assert.equal(calls.length, 0);
+  harness.setStatus(agent, 'idle');
+  assert.equal(original.selection?.model, 'default');
+  assert.equal(calls.length, 0);
+  harness.setStatus(agent, 'running');
+  harness.approvePlan(agent);
   assert.equal(modelName(agent), 'exec');
   harness.setStatus(agent, 'idle');
   assert.equal(original.selection?.model, 'default');
   assert.deepEqual(calls.map((item) => item.model), ['exec', 'default']);
   harness.setStatus(agent, 'running');
-  assert.equal(modelName(agent), 'exec');
-  harness.setStatus(agent, 'idle');
-  assert.equal(original.selection?.model, 'default');
-  assert.deepEqual(calls.map((item) => item.model), ['exec', 'default', 'exec', 'default']);
+  assert.equal(modelName(agent), 'default');
+  assert.deepEqual(calls.map((item) => item.model), ['exec', 'default']);
   router.dispose();
 });
 
@@ -85,10 +93,10 @@ test('mantém o planejador ao terminar o turno com o modo Plano ativo', () => {
   assert.deepEqual(calls.map((item) => item.model), ['plan']);
   harness.setView(agent, { active: true, pending: false });
   harness.setStatus(agent, 'running');
-  assert.equal(modelName(agent), 'exec');
+  assert.equal(modelName(agent), 'plan');
   harness.setStatus(agent, 'idle');
   assert.equal(original.selection?.model, 'default');
-  assert.deepEqual(calls.map((item) => item.model), ['plan', 'exec', 'default']);
+  assert.deepEqual(calls.map((item) => item.model), ['plan', 'default']);
   router.dispose();
 });
 
@@ -110,18 +118,21 @@ test('restaura o padrão quando o modo Plano é desligado entre turnos', async (
   router.dispose();
 });
 
-test('escolha manual durante o turno vale até o fim e vira o padrão restaurado', () => {
+test('escolha manual durante a execução aprovada vale até o fim e vira o padrão restaurado', () => {
   const { agent, original, calls } = makeAgent();
   const harness = makeHarness({ agents: [agent] });
   const router = new ModelRouter({ ctx: harness.ctx, config: harness.config, logger: harness.logger });
   router.start();
   harness.setStatus(agent, 'running');
+  harness.approvePlan(agent);
   assert.equal(modelName(agent), 'exec');
   agent.model.select({ provider: 'p', model: 'manual' });
   assert.equal(modelName(agent), 'manual');
   harness.setStatus(agent, 'idle');
   assert.equal(original.selection?.model, 'manual');
   harness.setStatus(agent, 'running');
+  assert.equal(modelName(agent), 'manual');
+  harness.approvePlan(agent, 'call-plan-2');
   assert.equal(modelName(agent), 'exec');
   harness.setStatus(agent, 'idle');
   assert.equal(original.selection?.model, 'manual');
@@ -129,7 +140,7 @@ test('escolha manual durante o turno vale até o fim e vira o padrão restaurado
   router.dispose();
 });
 
-test('escolha manual com a conversa parada vira padrão e não desliga o executor', () => {
+test('escolha manual com a conversa parada vira padrão e não desliga o executor de um plano aprovado', () => {
   const { agent, original, calls } = makeAgent();
   const harness = makeHarness({ agents: [agent] });
   const router = new ModelRouter({ ctx: harness.ctx, config: harness.config, logger: harness.logger });
@@ -137,6 +148,8 @@ test('escolha manual com a conversa parada vira padrão e não desliga o executo
   agent.model.select({ provider: 'p', model: 'manual2' });
   assert.equal(original.selection?.model, 'manual2');
   harness.setStatus(agent, 'running');
+  assert.equal(modelName(agent), 'manual2');
+  harness.approvePlan(agent);
   assert.equal(modelName(agent), 'exec');
   harness.setStatus(agent, 'idle');
   assert.equal(original.selection?.model, 'manual2');
@@ -156,7 +169,7 @@ test('escolha manual no modo Plano vale até a saída e volta como padrão', () 
   assert.equal(modelName(agent), 'manual');
   harness.setStatus(agent, 'idle');
   assert.equal(original.selection?.model, 'manual');
-  harness.setView(agent, { active: true, pending: false });
+  harness.approvePlan(agent);
   harness.setStatus(agent, 'running');
   assert.equal(modelName(agent), 'exec');
   harness.setStatus(agent, 'idle');
@@ -171,6 +184,7 @@ test('descarregar o plugin restaura o padrão de quem estava com seleção autom
   const router = new ModelRouter({ ctx: harness.ctx, config: harness.config, logger: harness.logger });
   router.start();
   harness.setStatus(agent, 'running');
+  harness.approvePlan(agent);
   assert.equal(modelName(agent), 'exec');
   router.dispose();
   assert.equal(agent.model, original);
@@ -197,6 +211,7 @@ test('sem seleção padrão conhecida mantém a seleção automática ao termina
   const router = new ModelRouter({ ctx: harness.ctx, config: harness.config, logger: harness.logger });
   router.start();
   harness.setStatus(agent, 'running');
+  harness.approvePlan(agent);
   assert.equal(modelName(agent), 'exec');
   harness.setStatus(agent, 'idle');
   assert.equal(original.selection?.model, 'exec');
@@ -211,6 +226,7 @@ test('evento de agente em execução não restaura o padrão', () => {
   const router = new ModelRouter({ ctx: harness.ctx, config: harness.config, logger: harness.logger });
   router.start();
   harness.setStatus(agent, 'running');
+  harness.approvePlan(agent);
   assert.equal(modelName(agent), 'exec');
   harness.emit('agent/status', { agent, status: 'running' });
   assert.equal(original.selection?.model, 'exec');

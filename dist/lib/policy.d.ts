@@ -24,10 +24,12 @@ export interface DecideRouteInput {
     enabled: boolean;
     target: boolean | null;
     manual: boolean;
+    /** Só vale fora do modo Plano quando um plano foi aprovado para esta resposta. */
+    executionApproved?: boolean;
     planner: unknown;
     executor: unknown;
 }
 /** Decide a seleção que deve valer agora. */
-export declare function decideRoute({ enabled, target, manual, planner, executor }: DecideRouteInput): ModelSelection | null;
+export declare function decideRoute({ enabled, target, manual, executionApproved, planner, executor }: DecideRouteInput): ModelSelection | null;
 /** Sessões de subagente não entram no par de modelos escolhido pelo usuário. */
 export declare function isSubagentSession(session: SessionLike | undefined): boolean;

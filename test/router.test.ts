@@ -3,32 +3,56 @@ import { test } from 'node:test';
 import { ModelRouter } from '../dist/lib/router.js';
 import { makeAgent, makeHarness, modelName } from './support/harness.ts';
 
-test('rota um agente existente para o modelo de executar e grava a seleção uma vez', () => {
+test('após aprovar o plano, rota para o modelo de executar e grava a seleção uma vez', () => {
   const { agent, original, calls } = makeAgent();
-  const harness = makeHarness({ agents: [agent] });
+  const harness = makeHarness({
+    agents: [agent],
+    config: { executor: { provider: 'p', model: 'exec', reasoningEffort: 'high' } },
+  });
   const router = new ModelRouter({ ctx: harness.ctx, config: harness.config, logger: harness.logger });
   router.start();
+  assert.equal(modelName(agent), 'default');
+  assert.deepEqual(calls, []);
+  harness.approvePlan(agent);
   assert.equal(modelName(agent), 'exec');
-  assert.deepEqual(calls, [{ provider: 'p', model: 'exec' }]);
+  assert.deepEqual(calls, [{ provider: 'p', model: 'exec', reasoningEffort: 'high' }]);
   agent.model.current();
   assert.equal(calls.length, 1);
   router.dispose();
   assert.equal(agent.model, original);
 });
 
-test('segue o modo Plano, incluindo seleção pendente de saída', () => {
+test('mensagem normal fora do modo Plano não troca o modelo; o executor só entra após aprovar o plano', () => {
   const { agent, calls } = makeAgent();
   const harness = makeHarness({ agents: [agent] });
   const router = new ModelRouter({ ctx: harness.ctx, config: harness.config, logger: harness.logger });
   router.start();
+  assert.equal(modelName(agent), 'default');
+  assert.deepEqual(calls, []);
+  harness.setStatus(agent, 'running');
+  assert.equal(modelName(agent), 'default');
+  assert.deepEqual(calls, []);
+  harness.approvePlan(agent);
   assert.equal(modelName(agent), 'exec');
+  assert.deepEqual(calls, [{ provider: 'p', model: 'exec' }]);
+  router.dispose();
+});
+
+test('segue o modo Plano; pendente de saída sem aprovação não ativa o executor', () => {
+  const { agent, calls } = makeAgent();
+  const harness = makeHarness({ agents: [agent] });
+  const router = new ModelRouter({ ctx: harness.ctx, config: harness.config, logger: harness.logger });
+  router.start();
+  assert.equal(modelName(agent), 'default');
   harness.setView(agent, { active: true });
   assert.equal(modelName(agent), 'plan');
   harness.setView(agent, { active: true, pending: false });
-  assert.equal(modelName(agent), 'exec');
+  assert.equal(modelName(agent), 'plan');
   harness.setView(agent, { active: false, pending: true });
   assert.equal(modelName(agent), 'plan');
-  assert.deepEqual(calls.map((item) => item.model), ['exec', 'plan', 'exec', 'plan']);
+  harness.approvePlan(agent);
+  assert.equal(modelName(agent), 'exec');
+  assert.deepEqual(calls.map((item) => item.model), ['plan', 'exec']);
   router.dispose();
 });
 
@@ -74,6 +98,9 @@ test('não altera nada com plugin desligado, papel incompleto ou sem o serviço 
   h1.setView(incomplete.agent, { active: true });
   assert.equal(modelName(incomplete.agent), 'default');
   assert.equal(incomplete.calls.length, 0);
+  h1.approvePlan(incomplete.agent);
+  assert.equal(modelName(incomplete.agent), 'default');
+  assert.equal(incomplete.calls.length, 0);
   r1.dispose();
 
   const off = makeAgent();
@@ -101,7 +128,8 @@ test('ignora subagentes e continua atendendo agentes criados depois', () => {
   assert.equal(modelName(sub.agent), 'default');
   harness.wire(later.agent);
   harness.emit('agent/created', { agent: later.agent });
-  assert.equal(modelName(later.agent), 'exec');
+  assert.equal(modelName(later.agent), 'default');
+  assert.equal(later.calls.length, 0);
   router.dispose();
 });
 
@@ -121,7 +149,7 @@ test('não sobrescreve um envolvimento mais novo ao descarregar', () => {
   assert.equal(agent.model, newer);
 });
 
-test('contém erro da gravação e inclui esforço na seleção', () => {
+test('contém erro da gravação ao aplicar o executor aprovado', () => {
   const { agent } = makeAgent();
   const harness = makeHarness({
     agents: [agent],
@@ -132,8 +160,46 @@ test('contém erro da gravação e inclui esforço na seleção', () => {
   };
   const router = new ModelRouter({ ctx: harness.ctx, config: harness.config, logger: harness.logger });
   router.start();
+  harness.approvePlan(agent);
   assert.doesNotThrow(() => agent.model.current());
   assert.equal(modelName(agent), 'default');
   assert.ok(harness.warnings.length >= 1);
+  router.dispose();
+});
+
+test('revisão recusada, erro da ferramenta e saída manual não ativam o executor', () => {
+  const { agent, calls } = makeAgent();
+  const harness = makeHarness({ agents: [agent] });
+  harness.setView(agent, { active: true });
+  const router = new ModelRouter({ ctx: harness.ctx, config: harness.config, logger: harness.logger });
+  router.start();
+  harness.setStatus(agent, 'running');
+  assert.equal(modelName(agent), 'plan');
+  harness.exitPlanCall(agent, 'call-dismissed');
+  harness.exitPlanResult(agent, 'call-dismissed', {
+    text: 'The user dismissed the plan review to reply in their own words; plan mode remains active.',
+  });
+  assert.equal(modelName(agent), 'plan');
+  harness.exitPlanCall(agent, 'call-error');
+  harness.exitPlanResult(agent, 'call-error', { isError: true, text: 'revisão pedida de volta' });
+  assert.equal(modelName(agent), 'plan');
+  harness.setView(agent, { active: true, pending: false });
+  assert.equal(modelName(agent), 'plan');
+  assert.deepEqual(calls.map((item) => item.model), ['plan']);
+  router.dispose();
+});
+
+test('reentrar no modo Plano limpa a autorização de execução', () => {
+  const { agent, calls } = makeAgent();
+  const harness = makeHarness({ agents: [agent] });
+  const router = new ModelRouter({ ctx: harness.ctx, config: harness.config, logger: harness.logger });
+  router.start();
+  harness.approvePlan(agent);
+  assert.equal(modelName(agent), 'exec');
+  harness.setView(agent, { active: true });
+  assert.equal(modelName(agent), 'plan');
+  harness.setView(agent, { active: false });
+  assert.equal(modelName(agent), 'plan');
+  assert.deepEqual(calls.map((item) => item.model), ['exec', 'plan']);
   router.dispose();
 });

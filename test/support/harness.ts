@@ -46,6 +46,9 @@ export interface Harness {
   emit(event: string, ...args: unknown[]): void;
   setView(agent: FakeAgent, view: { active: boolean; pending?: boolean }): void;
   setStatus(agent: FakeAgent, status: string): void;
+  exitPlanCall(agent: FakeAgent, callId: string): void;
+  exitPlanResult(agent: FakeAgent, callId: string, options?: { isError?: boolean; text?: string }): void;
+  approvePlan(agent: FakeAgent, callId?: string): void;
   warnings: unknown[][];
   logger: { warn(...args: unknown[]): number };
 }
@@ -151,6 +154,35 @@ export function makeHarness({
     setStatus(agent: FakeAgent, status: string) {
       agent.status = status;
       harness.emit('agent/status', { agent, status });
+    },
+    exitPlanCall(agent: FakeAgent, callId: string) {
+      harness.emit('session/event', agent.session, {
+        type: 'tool/call',
+        data: { turn: 1, step: 1, callId, name: 'exit_plan_mode', arguments: '{"plan":"# Plano"}' },
+      });
+    },
+    exitPlanResult(agent: FakeAgent, callId: string, options: { isError?: boolean; text?: string } = {}) {
+      const text = options.text ?? 'Plan approved — plan mode exited; carry out the plan starting with your next step.';
+      harness.emit('session/event', agent.session, {
+        type: 'tool/result',
+        data: {
+          turn: 1,
+          step: 1,
+          message: {
+            role: 'tool',
+            toolCallId: callId,
+            source: { kind: 'tool', callId },
+            content: [{ type: 'text', text }],
+          },
+          isError: options.isError ?? false,
+        },
+      });
+    },
+    approvePlan(agent: FakeAgent, callId?: string) {
+      const id = callId ?? `call-plan-${Math.random().toString(16).slice(2)}`;
+      harness.exitPlanCall(agent, id);
+      harness.setView(agent, { active: true, pending: false });
+      harness.exitPlanResult(agent, id);
     },
     warnings: [],
     logger: {

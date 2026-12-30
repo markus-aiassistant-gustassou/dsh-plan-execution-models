@@ -15,7 +15,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `makeState` | 10-23 | `agent: FakeAgent` | Monta um estado mínimo para testar o módulo do padrão isoladamente. |
+| `makeState` | 10-26 | `agent: FakeAgent` | Monta um estado mínimo para testar o módulo do padrão isoladamente. |
 | `warn` | 29-29 | none | Aviso falso que não registra nada. |
 
 ### `package.test.ts`

@@ -54,16 +54,21 @@ test('sameSelection separa rotas e esforço ausente', () => {
   assert.equal(sameSelection(null, { provider: 'p', model: 'm' }), false);
 });
 
-test('decideRoute escolhe o papel ativo e não decide quando desligado, manual ou sem alvo', () => {
+test('decideRoute usa o executor fora do Plano só com execução aprovada e não decide nos demais bloqueios', () => {
   const planner = { provider: 'p', model: 'plan' };
   const executor = { provider: 'p', model: 'exec' };
   const base = { enabled: true, manual: false, planner, executor };
   assert.equal(decideRoute({ ...base, target: true })?.model, 'plan');
-  assert.equal(decideRoute({ ...base, target: false })?.model, 'exec');
+  assert.equal(decideRoute({ ...base, target: true, executionApproved: true })?.model, 'plan');
+  assert.equal(decideRoute({ ...base, target: false }), null);
+  assert.equal(decideRoute({ ...base, target: false, executionApproved: false }), null);
+  assert.equal(decideRoute({ ...base, target: false, executionApproved: true })?.model, 'exec');
   assert.equal(decideRoute({ ...base, target: null }), null);
   assert.equal(decideRoute({ ...base, target: true, manual: true }), null);
+  assert.equal(decideRoute({ ...base, target: false, executionApproved: true, manual: true }), null);
   assert.equal(decideRoute({ ...base, target: true, enabled: false }), null);
   assert.equal(decideRoute({ ...base, target: true, planner: { provider: '', model: '' } }), null);
+  assert.equal(decideRoute({ ...base, target: false, executionApproved: true, executor: { provider: '', model: '' } }), null);
 });
 
 test('isSubagentSession reconhece origem e profundidade', () => {

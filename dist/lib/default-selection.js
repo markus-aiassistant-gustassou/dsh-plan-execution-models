@@ -1,8 +1,9 @@
 /**
  * Modelo padrão conhecido de cada agente e as restaurações ligadas a ele.
  *
- * Fora do modo Plano, o modelo de executar vale somente enquanto o agente
- * trabalha. Ao ficar ocioso, a seleção gravada volta para este padrão. O
+ * Fora do modo Plano, o modelo de executar vale somente na execução de um
+ * plano aprovado, enquanto o agente trabalha. Ao ficar ocioso, a seleção
+ * gravada volta para este padrão. O
  * padrão global do DSH é apenas lido; ele nunca é gravado por este módulo.
  *
  * @module dsh-plan-execution-models/lib/default-selection

@@ -7,9 +7,11 @@
  * o passo capturá-la, inclusive quando o modo Plano muda durante um turno ou
  * quando o plano é aprovado no meio de um lote de ferramentas.
  *
- * Fora do modo Plano, o modelo de executar vale somente enquanto o agente
- * trabalha: ao voltar ao estado ocioso, a seleção gravada volta ao modelo
- * padrão conhecido do agente, sem alterar o padrão global do DSH.
+ * Fora do modo Plano, o modelo de executar vale somente para executar um
+ * plano aprovado, enquanto o agente trabalha: ao voltar ao estado ocioso, a
+ * autorização é limpa e a seleção gravada volta ao modelo padrão conhecido do
+ * agente, sem alterar o padrão global do DSH. Mensagens normais fora do modo
+ * Plano não recebem o executor.
  *
  * @module dsh-plan-execution-models/lib/router
  */
@@ -58,7 +60,7 @@ export declare class ModelRouter {
     onAgentStatus(agent: AgentLike, status: string): void;
     /** Desligar o modo Plano entre turnos também devolve a conversa ao padrão. */
     restoreAfterPlanOff(state: AgentModelState): void;
-    /** Marca escolhas manuais e o desligamento do modo Plano entre turnos. */
+    /** Marca escolhas manuais, a aprovação do plano e o desligamento entre turnos. */
     onSessionEvent(session: SessionLike, event: {
         type?: string;
         data?: unknown;

@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Modelos de planejar e executar",
-    "description": "Usa um modelo escolhido enquanto o modo Plano está ativo e outro fora dele durante o trabalho, inclusive no primeiro passo depois de aprovar um plano. Quando a resposta termina fora do modo Plano, a conversa volta ao modelo padrão.",
+    "description": "Usa um modelo escolhido enquanto o modo Plano está ativo e outro só para executar um plano aprovado, a partir do passo seguinte à aprovação. Mensagens normais fora do modo Plano não trocam de modelo. Quando a resposta de execução termina, a conversa volta ao modelo padrão.",
     "detail": "docs/DETAIL.md"
   }
 }

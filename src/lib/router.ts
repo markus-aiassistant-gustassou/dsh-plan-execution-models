@@ -7,9 +7,11 @@
  * o passo capturá-la, inclusive quando o modo Plano muda durante um turno ou
  * quando o plano é aprovado no meio de um lote de ferramentas.
  *
- * Fora do modo Plano, o modelo de executar vale somente enquanto o agente
- * trabalha: ao voltar ao estado ocioso, a seleção gravada volta ao modelo
- * padrão conhecido do agente, sem alterar o padrão global do DSH.
+ * Fora do modo Plano, o modelo de executar vale somente para executar um
+ * plano aprovado, enquanto o agente trabalha: ao voltar ao estado ocioso, a
+ * autorização é limpa e a seleção gravada volta ao modelo padrão conhecido do
+ * agente, sem alterar o padrão global do DSH. Mensagens normais fora do modo
+ * Plano não recebem o executor.
  *
  * @module dsh-plan-execution-models/lib/router
  */
@@ -148,6 +150,9 @@ export class ModelRouter {
       defaultSelection: initialDefault ? { ...initialDefault } : null,
       defaultFromManual: false,
       autoSelection: null,
+      executionApproved: false,
+      approvedPlanPending: false,
+      exitPlanCalls: new Set<string>(),
     };
     const wrapper: AgentModelLike = {
       current: () => this.current(state),
@@ -228,6 +233,7 @@ export class ModelRouter {
       enabled,
       target,
       manual: state.manual,
+      executionApproved: state.executionApproved,
       planner: this.config.planner,
       executor: this.config.executor,
     });
@@ -249,6 +255,16 @@ export class ModelRouter {
       if (target !== state.target) {
         state.target = target;
         state.manual = false;
+        if (target === true) {
+          state.executionApproved = false;
+          state.approvedPlanPending = false;
+        }
+      }
+      if (target === true) {
+        state.executionApproved = false;
+      } else if (state.approvedPlanPending) {
+        state.executionApproved = true;
+        state.approvedPlanPending = false;
       }
       if (state.manual) return base();
       const selection = this.routeSelection(state, target);
@@ -287,6 +303,9 @@ export class ModelRouter {
       const target = this.effectiveTarget(agent);
       if (target === null) return;
       state.target = target;
+      state.executionApproved = false;
+      state.approvedPlanPending = false;
+      state.exitPlanCalls.clear();
       if (target === true) return;
       this.restoreToDefaultNow(state, true);
       state.autoSelection = null;
@@ -306,6 +325,9 @@ export class ModelRouter {
       if (target !== false) return;
       state.target = false;
       state.manual = false;
+      state.executionApproved = false;
+      state.approvedPlanPending = false;
+      state.exitPlanCalls.clear();
       this.restoreToDefaultNow(state, true);
       state.autoSelection = null;
     } catch (error) {
@@ -313,13 +335,52 @@ export class ModelRouter {
     }
   }
 
-  /** Marca escolhas manuais e o desligamento do modo Plano entre turnos. */
+  /** Marca escolhas manuais, a aprovação do plano e o desligamento entre turnos. */
   onSessionEvent(session: SessionLike, event: { type?: string; data?: unknown }): void {
     const state = session && typeof session === 'object' ? this.bySession.get(session) : undefined;
     if (state === undefined) return;
     if (event?.type === 'model/selection') {
       if (state.writingAuto) return;
       captureManual(state, event.data, this.effectiveTarget(state.agent));
+      return;
+    }
+    if (event?.type === 'tool/call') {
+      const data = event.data as { callId?: unknown; name?: unknown } | undefined;
+      if (data?.name === 'exit_plan_mode' && typeof data.callId === 'string' && data.callId !== '') {
+        state.exitPlanCalls.add(data.callId);
+      }
+      return;
+    }
+    if (event?.type === 'tool/result') {
+      const data = event.data as { isError?: unknown; message?: unknown } | undefined;
+      const message = data?.message as {
+        callId?: unknown;
+        toolCallId?: unknown;
+        isError?: unknown;
+        source?: { callId?: unknown };
+        content?: unknown;
+      } | undefined;
+      const callId = typeof message?.toolCallId === 'string'
+        ? message.toolCallId
+        : typeof message?.source?.callId === 'string'
+          ? message.source.callId
+          : typeof message?.callId === 'string'
+            ? message.callId
+            : null;
+      if (callId === null || !state.exitPlanCalls.has(callId)) return;
+      state.exitPlanCalls.delete(callId);
+      if (data?.isError === true || message?.isError === true) return;
+      const target = this.effectiveTarget(state.agent);
+      if (target === false) {
+        state.executionApproved = true;
+        state.approvedPlanPending = false;
+      } else if (target === true) {
+        const content = message?.content;
+        const text = Array.isArray(content)
+          ? content.map((item) => (item && typeof item === 'object' && 'text' in item ? String((item as { text?: unknown }).text ?? '') : '')).join(' ')
+          : '';
+        if (text.includes('Plan approved')) state.approvedPlanPending = true;
+      }
       return;
     }
     if (event?.type === 'plan/mode') {

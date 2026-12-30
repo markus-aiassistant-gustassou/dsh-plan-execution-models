@@ -1,6 +1,6 @@
 {
   "name": "dsh-plan-execution-models",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Um modelo para planejar e outro para executar no DeepSeek Harness: alterna o modelo do agente conforme o modo Plano.",
   "type": "module",

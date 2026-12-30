@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Plan and execution models",
-    "description": "Uses one chosen model while Plan mode is active and another outside it while working, including the first step after approving a plan. When the reply ends outside Plan mode, the conversation returns to the default model.",
+    "description": "Uses one chosen model while Plan mode is active and another only to carry out an approved plan, starting with the step right after approval. Ordinary messages outside Plan mode keep their model. When the execution reply ends, the conversation returns to the default model.",
     "detail": "docs/DETAIL.md"
   }
 }

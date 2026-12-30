@@ -487,7 +487,7 @@ var en = {
   plannerTitle: "Model that plans",
   plannerHint: "Used while Plan mode is active or approved for the next step.",
   executorTitle: "Model that executes",
-  executorHint: "Used outside Plan mode while working, including the first step after approval. When the reply ends, the conversation returns to the default model.",
+  executorHint: "Used only to carry out an approved plan, starting with the step right after approval. Ordinary messages outside Plan mode keep the conversation model. When that reply ends, the conversation returns to the default model.",
   modelLabel: "Model",
   modelPlaceholder: "Choose a model",
   effortLabel: "Reasoning effort",
@@ -512,7 +512,7 @@ var en = {
   loading: "Loading...",
   unavailable: "Configuration unavailable.",
   readOnly: "This profile is read-only.",
-  manualNote: "A manual model choice in this conversation becomes its default. Outside Plan mode it applies for the rest of the current reply and is the default restored afterwards. In Plan mode it holds until the next mode change.",
+  manualNote: "A manual model choice in this conversation becomes its default. During an approved plan execution it applies for the rest of that reply and is the default restored afterwards. In Plan mode it holds until the next mode change.",
   subagentNote: "Subagents keep their own chosen model."
 };
 var pt = {
@@ -525,7 +525,7 @@ var pt = {
   plannerTitle: "Modelo que planeja",
   plannerHint: "Usado enquanto o modo Plano est\xE1 ativo ou aprovado para o pr\xF3ximo passo.",
   executorTitle: "Modelo que executa",
-  executorHint: "Usado fora do modo Plano enquanto trabalha, inclusive no primeiro passo depois de aprovar. Quando a resposta termina, a conversa volta ao modelo padr\xE3o.",
+  executorHint: "Usado s\xF3 para executar um plano aprovado, a partir do passo seguinte \xE0 aprova\xE7\xE3o. Mensagens normais fora do modo Plano mant\xEAm o modelo da conversa. Quando essa resposta termina, a conversa volta ao modelo padr\xE3o.",
   modelLabel: "Modelo",
   modelPlaceholder: "Escolher modelo",
   effortLabel: "N\xEDvel de racioc\xEDnio",
@@ -550,7 +550,7 @@ var pt = {
   loading: "Carregando...",
   unavailable: "Configura\xE7\xE3o indispon\xEDvel.",
   readOnly: "Este perfil \xE9 somente leitura.",
-  manualNote: "Uma escolha manual de modelo nesta conversa vira o padr\xE3o dela. Fora do modo Plano, vale pelo resto da resposta atual e \xE9 o padr\xE3o restaurado depois. No modo Plano, vale at\xE9 a pr\xF3xima mudan\xE7a de modo.",
+  manualNote: "Uma escolha manual de modelo nesta conversa vira o padr\xE3o dela. Durante a execu\xE7\xE3o de um plano aprovado, vale pelo resto da resposta atual e \xE9 o padr\xE3o restaurado depois. No modo Plano, vale at\xE9 a pr\xF3xima mudan\xE7a de modo.",
   subagentNote: "Subagentes continuam com o modelo pr\xF3prio deles."
 };
 var es = {
@@ -563,7 +563,7 @@ var es = {
   plannerTitle: "Modelo que planifica",
   plannerHint: "Se usa mientras el modo Plan est\xE1 activo o aprobado para el siguiente paso.",
   executorTitle: "Modelo que ejecuta",
-  executorHint: "Se usa fuera del modo Plan mientras trabaja, incluso en el primer paso tras aprobar. Cuando la respuesta termina, la conversaci\xF3n vuelve al modelo predeterminado.",
+  executorHint: "Se usa solo para ejecutar un plan aprobado, desde el paso siguiente a la aprobaci\xF3n. Los mensajes normales fuera del modo Plan mantienen el modelo de la conversaci\xF3n. Cuando esa respuesta termina, la conversaci\xF3n vuelve al modelo predeterminado.",
   modelLabel: "Modelo",
   modelPlaceholder: "Elegir modelo",
   effortLabel: "Nivel de razonamiento",
@@ -588,7 +588,7 @@ var es = {
   loading: "Cargando...",
   unavailable: "Configuraci\xF3n no disponible.",
   readOnly: "Este perfil es de solo lectura.",
-  manualNote: "Una elecci\xF3n manual de modelo en esta conversaci\xF3n se convierte en su predeterminado. Fuera del modo Plan, vale por el resto de la respuesta actual y es el predeterminado que se restaura despu\xE9s. En el modo Plan, vale hasta el pr\xF3ximo cambio de modo.",
+  manualNote: "Una elecci\xF3n manual de modelo en esta conversaci\xF3n se convierte en su predeterminado. Durante la ejecuci\xF3n de un plan aprobado, vale por el resto de la respuesta actual y es el predeterminado que se restaura despu\xE9s. En el modo Plan, vale hasta el pr\xF3ximo cambio de modo.",
   subagentNote: "Los subagentes conservan su propio modelo."
 };
 var zh = {
@@ -601,7 +601,7 @@ var zh = {
   plannerTitle: "\u89C4\u5212\u6A21\u578B",
   plannerHint: "\u8BA1\u5212\u6A21\u5F0F\u6FC0\u6D3B\u671F\u95F4\u4F7F\u7528\uFF0C\u6216\u6279\u51C6\u540E\u7528\u4E8E\u4E0B\u4E00\u6B65\u3002",
   executorTitle: "\u6267\u884C\u6A21\u578B",
-  executorHint: "\u8BA1\u5212\u6A21\u5F0F\u4E4B\u5916\u3001\u5DE5\u4F5C\u4E2D\u4F7F\u7528\uFF0C\u5305\u62EC\u6279\u51C6\u540E\u7684\u7B2C\u4E00\u6B65\u3002\u56DE\u590D\u7ED3\u675F\u540E\uFF0C\u5BF9\u8BDD\u4F1A\u5207\u56DE\u9ED8\u8BA4\u6A21\u578B\u3002",
+  executorHint: "\u4EC5\u5728\u6279\u51C6\u7684\u8BA1\u5212\u6267\u884C\u65F6\u4F7F\u7528\uFF0C\u4ECE\u6279\u51C6\u540E\u7684\u4E0B\u4E00\u6B65\u5F00\u59CB\u3002\u8BA1\u5212\u6A21\u5F0F\u4E4B\u5916\u7684\u666E\u901A\u6D88\u606F\u4FDD\u6301\u5BF9\u8BDD\u5F53\u524D\u6A21\u578B\u3002\u8BE5\u56DE\u590D\u7ED3\u675F\u540E\uFF0C\u5BF9\u8BDD\u4F1A\u5207\u56DE\u9ED8\u8BA4\u6A21\u578B\u3002",
   modelLabel: "\u6A21\u578B",
   modelPlaceholder: "\u9009\u62E9\u6A21\u578B",
   effortLabel: "\u63A8\u7406\u5F3A\u5EA6",
@@ -626,7 +626,7 @@ var zh = {
   loading: "\u6B63\u5728\u52A0\u8F7D...",
   unavailable: "\u914D\u7F6E\u4E0D\u53EF\u7528\u3002",
   readOnly: "\u6B64\u914D\u7F6E\u6587\u4EF6\u4E3A\u53EA\u8BFB\u3002",
-  manualNote: "\u5BF9\u8BDD\u4E2D\u7684\u624B\u52A8\u6A21\u578B\u9009\u62E9\u4F1A\u6210\u4E3A\u8BE5\u5BF9\u8BDD\u7684\u9ED8\u8BA4\u6A21\u578B\u3002\u5728\u8BA1\u5212\u6A21\u5F0F\u4E4B\u5916\uFF0C\u5B83\u5728\u5F53\u524D\u56DE\u590D\u5269\u4F59\u65F6\u95F4\u5185\u6709\u6548\uFF0C\u4E4B\u540E\u6062\u590D\u4E3A\u9ED8\u8BA4\u3002\u5728\u8BA1\u5212\u6A21\u5F0F\u4E2D\uFF0C\u5B83\u4F1A\u4FDD\u7559\u5230\u4E0B\u4E00\u6B21\u6A21\u5F0F\u53D8\u5316\u3002",
+  manualNote: "\u5BF9\u8BDD\u4E2D\u7684\u624B\u52A8\u6A21\u578B\u9009\u62E9\u4F1A\u6210\u4E3A\u8BE5\u5BF9\u8BDD\u7684\u9ED8\u8BA4\u6A21\u578B\u3002\u5728\u5DF2\u6279\u51C6\u8BA1\u5212\u7684\u6267\u884C\u671F\u95F4\uFF0C\u5B83\u5728\u5F53\u524D\u56DE\u590D\u5269\u4F59\u65F6\u95F4\u5185\u6709\u6548\uFF0C\u4E4B\u540E\u6062\u590D\u4E3A\u9ED8\u8BA4\u3002\u5728\u8BA1\u5212\u6A21\u5F0F\u4E2D\uFF0C\u5B83\u4F1A\u4FDD\u7559\u5230\u4E0B\u4E00\u6B21\u6A21\u5F0F\u53D8\u5316\u3002",
   subagentNote: "\u5B50\u4EE3\u7406\u4FDD\u7559\u5404\u81EA\u9009\u62E9\u7684\u6A21\u578B\u3002"
 };
 var dictionaries = { en, pt, es, zh };

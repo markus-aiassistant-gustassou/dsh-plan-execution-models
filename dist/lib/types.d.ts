@@ -76,4 +76,10 @@ export interface AgentModelState {
     defaultSelection: ModelSelection | null;
     defaultFromManual: boolean;
     autoSelection: ModelSelection | null;
+    /** Execução de um plano aprovado autorizada para a resposta atual. */
+    executionApproved: boolean;
+    /** Aprovação vista antes de o modo Plano virar inativo; consumida no primeiro passo fora dele. */
+    approvedPlanPending: boolean;
+    /** Chamadas de `exit_plan_mode` em andamento, pelo callId. */
+    exitPlanCalls: Set<string>;
 }

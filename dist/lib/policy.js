@@ -66,10 +66,12 @@ export function sameSelection(left, right) {
         && (a.reasoningEffort ?? undefined) === (b.reasoningEffort ?? undefined);
 }
 /** Decide a seleção que deve valer agora. */
-export function decideRoute({ enabled, target, manual, planner, executor }) {
+export function decideRoute({ enabled, target, manual, executionApproved, planner, executor }) {
     if (enabled === false || manual === true || target === null)
         return null;
-    return selectionForRole(target ? planner : executor);
+    if (target === true)
+        return selectionForRole(planner);
+    return executionApproved === true ? selectionForRole(executor) : null;
 }
 /** Sessões de subagente não entram no par de modelos escolhido pelo usuário. */
 export function isSubagentSession(session) {
